@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedSignal AI - Internal MVP</title>
+    <style>
+        /* Complete CSS Implementation */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #1a5c9e;
+            --primary-dark: #0a1e3c;
+            --primary-light: #e8f0fe;
+            --success-green: #2e7d32;
+            --warning-orange: #e65100;
+            --danger-red: #c62828;
+            --gray-50: #f8f9fa;
+            --gray-100: #f1f3f5;
+            --gray-200: #e9ecef;
+            --gray-300: #dee2e6;
+            --gray-400: #ced4da;
+            --gray-500: #adb5bd;
+            --gray-600: #6c757d;
+            --gray-700: #495057;
+            --gray-800: #343a40;
+            --gray-900: #212529;
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+            --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+            --radius: 8px;
+            --transition: all 0.2s ease;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-900);
+            line-height: 1.6;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--primary-dark);
+            color: white;
+            padding: 24px 0;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 0 24px 32px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sidebar-brand h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-brand .tagline {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 24px 0;
+        }
+
+        .sidebar-nav a {
+            display: block;
+            padding: 10px 24px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .sidebar-nav a:hover {
+            background: rgba(255,255,255,0.05);
+            color: white;
+        }
+
+        .sidebar-nav a.active {
+            background: rgba(255,255,255,0.08);
+            color: white;
+            border-left-color: var(--primary-blue);
+        }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 0;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 16px 32px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-left h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header-right .user {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--gray-700);
+        }
+
+        .header-right .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 32px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--gray-200);
+            padding: 24px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .card-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            border: 1px solid var(--gray-200);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-card .label {
+            font-size: 13px;
+            color: var(--gray-600);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--gray-900);
+            margin-top: 4px;
+        }
+
+        .stat-card .sub {
+            font-size: 13px;
+            color: var(--gray-600);
+            margin-top: 4px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius);
+            font-weight: 500;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0d47a1;
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-800);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+        }
+
+        .btn-success {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--gray-300);
+            color: var(--gray-700);
+        }
+
+        .btn-outline:hover {
+            background: var(--gray-50);
+        }
+
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 13px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--gray-700);
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--radius);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(26, 92, 158, 0.1);
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: #e8f5e9;
+            color: var(--success-green);
+        }
+
+        .badge-warning {
+            background: #fff3e0;
+            color: var(--warning-orange);
+        }
+
+        .badge-danger {
+            background: #ffebee;
+            color: var(--danger-red);
+        }
+
+        .badge-info {
+            background: var(--primary-light);
+            color: var(--primary-blue);
+        }
+
+        .badge-secondary {
+            background: var(--gray-200);
+            color: var(--gray-600);
+        }
+
+        /* Score Cards */
+        .score-card {
+            padding: 20px;
+            border-radius: var(--radius);
+            border: 1px solid var(--gray-200);
+            background: white;
+        }
+
+        .score-card .score-value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .score-card .score-label {
+            font-size: 14px;
+            color: var(--gray-600);
+        }
+
+        .score-card .score-status {
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        /* Progress */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--gray-200);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar .fill {
+            height: 100%;
+            background: var(--primary-blue);
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        table thead {
+            background: var(--gray-50);
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-weight: 600;
+            color: var(--gray-700);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        table tr:hover {
+            background: var(--gray-50);
+        }
+
+        /* Scan Progress */
+        .scan-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+        }
+
+        .scan-step .status-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .scan-step .status-icon.running {
+            border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .scan-step .status-icon.completed {
+            background: var(--success-green);
+            color: white;
+        }
+
+        .scan-step .status-icon.failed {
+            background: var(--danger-red);
+            color: white;
+        }
+
+        .scan-step .status-icon.unknown {
+            background: var(--gray-400);
+            color: white;
+        }
+
+        .scan-step .step-name {
+            font-weight: 500;
+        }
+
+        .scan-step .step-status {
+            font-size: 13px;
+            color: var(--gray-600);
+            margin-left: auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                padding: 12px 16px;
+                flex-wrap: wrap;
+            }
+
+            .page-content {
+                padding: 16px;
+            }
+
+            .mobile-toggle {
+                display: block !important;
+            }
+        }
+
+        .mobile-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--gray-700);
+            cursor: pointer;
+        }
+
+        /* Utilities */
+        .mt-2 { margin-top: 8px; }
+        .mt-3 { margin-top: 16px; }
+        .mt-4 { margin-top: 24px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-3 { margin-bottom: 16px; }
+        .mb-4 { margin-bottom: 24px; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 16px; }
+        .flex { display: flex; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .flex-center { display: flex; align-items: center; gap: 8px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .text-center { text-align: center; }
+        .text-muted { color: var(--gray-600); }
+        .text-sm { font-size: 13px; }
+
+        @media (max-width: 1024px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Evidence Explorer */
+        .evidence-tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 2px solid var(--gray-200);
+            margin-bottom: 20px;
+        }
+
+        .evidence-tabs button {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            font-weight: 500;
+            color: var(--gray-600);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .evidence-tabs button.active {
+            color: var(--primary-blue);
+            border-bottom-color: var(--primary-blue);
+        }
+
+        /* Demo Mode Banner */
+        .demo-banner {
+            background: #fff8e1;
+            border: 1px solid #ffcc02;
+            color: #856404;
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Tooltips */
+        .tooltip-trigger {
+            cursor: help;
+            border-bottom: 1px dashed var(--gray-400);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container" id="app">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <h1>MedSignal AI</h1>
+                <div class="tagline">Measure Digital Medical Authority</div>
+            </div>
+            <div class="sidebar-nav">
+                <a href="#" class="active" data-page="dashboard">📊 Dashboard</a>
+                <a href="#" data-page="new-scan">🔍 New Scan</a>
+                <a href="#" data-page="history">📋 Scan History</a>
+                <a href="#" data-page="questions">❓ Patient Questions</a>
+                <a href="#" data-page="evidence">🔬 Evidence Explorer</a>
+                <a href="#" data-page="competitors">🏆 Market Comparison</a>
+                <a href="#" data-page="settings">⚙️ Settings</a>
+            </div>
+            <div class="sidebar-footer">
+                <div class="demo-banner">🔬 DEMO MODE</div>
+                <div style="margin-top: 8px; font-size: 11px;">v1.0.0</div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="mobile-toggle" id="mobileToggle">☰</button>
+                    <h2 id="pageTitle">Dashboard</h2>
+                </div>
+                <div class="header-right">
+                    <span class="demo-banner">🔬 Demo Data</span>
+                    <button class="btn btn-secondary btn-sm">Help</button>
+                    <div class="user">
+                        <div class="user-avatar">JD</div>
+                        <span>John Doe</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-content" id="pageContent">
+                <!-- Dynamic content rendered by JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Complete JavaScript Application
+        (function() {
+            'use strict';
+
+            // ============================================================
+            // DATA LAYER
+            // ============================================================
+
+            const DEMO_DATA = {
+                physician: {
+                    id: 'phys-001',
+                    name: 'Dr. Amelia Hart',
+                    specialty: 'Orthopedic Foot & Ankle Surgery',
+                    city: 'Austin, TX',
+                    website: 'https://example-medical-site.test'
+                },
+                scores: {
+                    overall: 67,
+                    categories: {
+                        search: { value: 72, label: 'Search Authority', status: 'Good' },
+                        reputation: { value: 81, label: 'Reputation Authority', status: 'Very Good' },
+                        educational: { value: 49, label: 'Educational Authority', status: 'Needs Improvement' },
+                        video: { value: 38, label: 'Video & Social Authority', status: 'Needs Work' },
+                        website: { value: 77, label: 'Website Authority', status: 'Good' }
+                    }
+                },
+                questions: {
+                    total: 30,
+                    covered: 12,
+                    coveragePercent: 40,
+                    opportunities: 18
+                },
+                competitors: [
+                    { name: 'Dr. Marcus Reed', overall: 84, search: 88, reputation: 85, educational: 82, video: 79, website: 86 },
+                    { name: 'Dr. Elena Brooks', overall: 78, search: 75, reputation: 82, educational: 80, video: 74, website: 79 },
+                    { name: 'Dr. Nathan Cole', overall: 71, search: 70, reputation: 73, educational: 68, video: 72, website: 74 },
+                    { name: 'Dr. Amelia Hart', overall: 67, search: 72, reputation: 81, educational: 49, video: 38, website: 77 },
+                    { name: 'Dr. Sophia Bennett', overall: 55, search: 52, reputation: 58, educational: 54, video: 56, website: 53 },
+                    { name: 'Dr. Daniel Hayes', overall: 42, search: 40, reputation: 45, educational: 38, video: 44, website: 43 }
+                ],
+                recentScans: [
+                    { physician: 'Dr. Amelia Hart', specialty: 'Orthopedic Foot & Ankle', city: 'Austin, TX', score: 67, date: '2026-08-17', status: 'Complete' },
+                    { physician: 'Dr. Marcus Reed', specialty: 'Orthopedic Surgery', city: 'Austin, TX', score: 84, date: '2026-08-16', status: 'Complete' },
+                    { physician: 'Dr. Elena Brooks', specialty: 'Orthopedic Hand Surgery', city: 'Austin, TX', score: 78, date: '2026-08-15', status: 'Complete' }
+                ],
+                stats: {
+                    totalPhysicians: 47,
+                    avgScore: 68,
+                    scansThisMonth: 124,
+                    avgQuestionCoverage: 45
+                },
+                evidence: {
+                    search: [
+                        { query: 'bunion surgeon Austin', position: 5, url: 'https://example.com/bunion', classification: 'Service Page', confidence: 0.89, status: 'Confirmed' },
+                        { query: 'foot and ankle surgeon Austin', position: 3, url: 'https://example.com/foot-ankle', classification: 'Physician Profile', confidence: 0.92, status: 'Confirmed' },
+                        { query: 'ankle replacement specialist Austin', position: 8, url: 'https://example.com/ankle', classification: 'Procedure Page', confidence: 0.85, status: 'Confirmed' }
+                    ],
+                    youtube: [
+                        { title: 'Bunion Surgery Recovery Tips', url: 'https://youtube.com/watch?v=1', classification: 'Educational Video / Physician Led', confidence: 0.88, status: 'Confirmed' },
+                        { title: 'Foot and Ankle Q&A', url: 'https://youtube.com/watch?v=2', classification: 'Educational Video', confidence: 0.76, status: 'Confirmed' }
+                    ],
+                    linkedin: [
+                        { title: 'Dr. Amelia Hart', url: 'https://linkedin.com/in/ameliahart', classification: 'Profile Match', confidence: 0.30, status: 'Unknown' }
+                    ]
+                },
+                patientQuestions: [
+                    { question: 'Do I need bunion surgery?', website: 'Covered', youtube: 'Covered', instagram: 'Unknown', linkedin: 'Unknown', status: 'Covered' },
+                    { question: 'Can bunions be treated without surgery?', website: 'Covered', youtube: 'Missing', instagram: 'Unknown', linkedin: 'Unknown', status: 'Opportunity' },
+                    { question: 'How long does bunion surgery recovery take?', website: 'Missing', youtube: 'Missing', instagram: 'Unknown', linkedin: 'Unknown', status: 'Major Gap' },
+                    { question: 'When can I walk after bunion surgery?', website: 'Missing', youtube: 'Missing', instagram: 'Unknown', linkedin: 'Unknown', status: 'Major Gap' },
+                    { question: 'What causes chronic ankle pain?', website: 'Covered', youtube: 'Covered', instagram: 'Unknown', linkedin: 'Unknown', status: 'Covered' },
+                    { question: 'When is ankle replacement recommended?', website: 'Covered', youtube: 'Missing', instagram: 'Unknown', linkedin: 'Unknown', status: 'Opportunity' },
+                    { question: 'What is the difference between ankle fusion and ankle replacement?', website: 'Missing', youtube: 'Missing', instagram: 'Unknown', linkedin: 'Unknown', status: 'Major Gap' },
+                    { question: 'How long does ankle replacement last?', website: 'Covered', youtube: 'Covered', instagram: 'Unknown', linkedin: 'Unknown', status: 'Covered' },
+                    { question: 'When should I see a foot and ankle surgeon?', website: 'Covered', youtube: 'Missing', instagram: 'Unknown', linkedin: 'Unknown', status: 'Opportunity' }
+                ],
+                scanProgress: {
+                    steps: [
+                        { id: 'search', label: 'Search', status: 'completed' },
+                        { id: 'website', label: 'Website', status: 'completed' },
+                        { id: 'reviews', label: 'Reviews', status: 'completed' },
+                        { id: 'youtube', label: 'YouTube', status: 'completed' },
+                        { id: 'instagram', label: 'Instagram', status: 'unknown' },
+                        { id: 'linkedin', label: 'LinkedIn', status: 'unknown' },
+                        { id: 'competitors', label: 'Competitors', status: 'completed' },
+                        { id: 'ai', label: 'AI Analysis', status: 'completed' },
+                        { id: 'scoring', label: 'Scoring', status: 'completed' }
+                    ]
+                }
+            };
+
+            // ============================================================
+            // RENDER ENGINE
+            // ============================================================
+
+            function renderDashboard() {
+                const s = DEMO_DATA.stats;
+                return `
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="label">Total Physicians Scanned</div>
+                            <div class="value">${s.totalPhysicians}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Average Authority Score</div>
+                            <div class="value">${s.avgScore}</div>
+                            <div class="sub">/ 100</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Scans This Month</div>
+                            <div class="value">${s.scansThisMonth}</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="label">Avg Patient Question Coverage</div>
+                            <div class="value">${s.avgQuestionCoverage}%</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 24px;">
+                        <button class="btn btn-primary" onclick="navigateTo('new-scan')">+ Start New Physician Scan</button>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Recent Scans</h3>
+                                <a href="#" onclick="navigateTo('history'); return false;" class="text-sm text-muted">View All →</a>
+                            </div>
+                            <div class="table-wrapper">
+                                <table>
+                                    <thead>
+                                        <tr><th>Physician</th><th>Specialty</th><th>Score</th><th>Date</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        ${DEMO_DATA.recentScans.map(s => `
+                                            <tr>
+                                                <td><strong>${s.physician}</strong></td>
+                                                <td>${s.specialty}</td>
+                                                <td><span class="badge ${s.score >= 70 ? 'badge-success' : s.score >= 50 ? 'badge-warning' : 'badge-danger'}">${s.score}</span></td>
+                                                <td>${s.date}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Top Authority Opportunities</h3>
+                            </div>
+                            <div style="margin-top: 8px;">
+                                <div style="padding: 12px; background: var(--gray-50); border-radius: var(--radius); margin-bottom: 8px;">
+                                    <strong>Patient Education Video</strong>
+                                    <div class="text-sm text-muted">18 high-intent patient questions have no physician-led video coverage</div>
+                                </div>
+                                <div style="padding: 12px; background: var(--gray-50); border-radius: var(--radius); margin-bottom: 8px;">
+                                    <strong>Website Content Expansion</strong>
+                                    <div class="text-sm text-muted">12 condition/procedure topics have limited educational depth</div>
+                                </div>
+                                <div style="padding: 12px; background: var(--gray-50); border-radius: var(--radius);">
+                                    <strong>Review Growth</strong>
+                                    <div class="text-sm text-muted">Recent review velocity below market average</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            <h3>Market Position</h3>
+                            <span class="badge badge-info">#4 of 6</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 200px;">
+                                <div class="progress-bar" style="height: 20px; border-radius: 10px; background: var(--gray-200);">
+                                    <div class="fill" style="width: 67%; background: var(--primary-blue); border-radius: 10px;"></div>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--gray-600); margin-top: 4px;">
+                                    <span>Low</span>
+                                    <span>Dr. Amelia Hart — 67/100</span>
+                                    <span>High</span>
+                                </div>
+                            </div>
+                            <div class="text-sm text-muted">
+                                <strong>Your Position:</strong> #4 of 6 competitors
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderNewScan() {
+                return `
+                    <div class="card" style="max-width: 700px;">
+                        <h2 style="margin-bottom: 8px;">Start New Physician Scan</h2>
+                        <p class="text-muted mb-4">Enter the physician's details to run a comprehensive authority analysis.</p>
+
+                        <form id="scanForm" onsubmit="handleScanSubmit(event)">
+                            <div class="form-group">
+                                <label for="physicianName">Physician Name *</label>
+                                <input type="text" id="physicianName" class="form-control" value="Dr. Amelia Hart" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="specialty">Specialty *</label>
+                                <input type="text" id="specialty" class="form-control" value="Orthopedic Foot & Ankle Surgery" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="city">City *</label>
+                                <input type="text" id="city" class="form-control" value="Austin, TX" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="website">Website</label>
+                                <input type="url" id="website" class="form-control" value="https://example-medical-site.test" placeholder="https://example.com">
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Run Authority Scan</button>
+                        </form>
+
+                        <div class="demo-banner mt-3" style="display: inline-flex;">
+                            ⚡ Demo Mode: Using pre-configured sample data
+                        </div>
+                    </div>
+
+                    <div id="scanProgressContainer" style="display: none;" class="mt-4">
+                        <div class="card">
+                            <h3>Scan in Progress</h3>
+                            <div id="scanProgressSteps"></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderScanProgress() {
+                const steps = DEMO_DATA.scanProgress.steps;
+                return steps.map(step => {
+                    const statusMap = {
+                        'pending': { icon: '○', class: 'pending', label: 'Pending' },
+                        'running': { icon: '⟳', class: 'running', label: 'Running' },
+                        'completed': { icon: '✓', class: 'completed', label: 'Completed' },
+                        'failed': { icon: '✗', class: 'failed', label: 'Failed' },
+                        'unknown': { icon: '?', class: 'unknown', label: 'Unknown' }
+                    };
+                    const s = statusMap[step.status] || statusMap.pending;
+                    return `
+                        <div class="scan-step">
+                            <div class="status-icon ${s.class}">${s.icon}</div>
+                            <div class="step-name">${step.label}</div>
+                            <div class="step-status">${s.label}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderHistory() {
+                return `
+                    <div class="flex-between mb-4">
+                        <h2>Scan History</h2>
+                        <div class="flex gap-2">
+                            <input type="text" class="form-control" placeholder="Search physicians..." style="width: 250px;">
+                            <button class="btn btn-secondary">Filter</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Physician</th>
+                                        <th>Specialty</th>
+                                        <th>City</th>
+                                        <th>Score</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${DEMO_DATA.recentScans.map(s => `
+                                        <tr>
+                                            <td><strong>${s.physician}</strong></td>
+                                            <td>${s.specialty}</td>
+                                            <td>${s.city}</td>
+                                            <td><span class="badge ${s.score >= 70 ? 'badge-success' : s.score >= 50 ? 'badge-warning' : 'badge-danger'}">${s.score}</span></td>
+                                            <td>${s.date}</td>
+                                            <td><span class="badge badge-success">${s.status}</span></td>
+                                            <td>
+                                                <button class="btn btn-secondary btn-sm" onclick="navigateTo('dashboard')">View</button>
+                                                <button class="btn btn-outline btn-sm">Rerun</button>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderQuestions() {
+                const questions = DEMO_DATA.patientQuestions;
+                const statusMap = {
+                    'Covered': 'badge-success',
+                    'Opportunity': 'badge-warning',
+                    'Major Gap': 'badge-danger',
+                    'Unknown': 'badge-secondary'
+                };
+                return `
+                    <div class="flex-between mb-4">
+                        <h2>Patient Question Gap Analyzer</h2>
+                        <div class="flex gap-2">
+                            <button class="btn btn-secondary btn-sm">All</button>
+                            <button class="btn btn-secondary btn-sm">Covered</button>
+                            <button class="btn btn-secondary btn-sm">Opportunities</button>
+                            <button class="btn btn-secondary btn-sm">Major Gaps</button>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div style="display: flex; gap: 32px; flex-wrap: wrap;">
+                            <div><strong>Total Questions:</strong> ${DEMO_DATA.questions.total}</div>
+                            <div><strong>Covered:</strong> ${DEMO_DATA.questions.covered}</div>
+                            <div><strong>Coverage:</strong> ${DEMO_DATA.questions.coveragePercent}%</div>
+                            <div><strong>Opportunities:</strong> ${DEMO_DATA.questions.opportunities}</div>
+                        </div>
+                        <div class="progress-bar mt-2" style="height: 12px;">
+                            <div class="fill" style="width: ${DEMO_DATA.questions.coveragePercent}%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Patient Question</th>
+                                        <th>Website</th>
+                                        <th>YouTube</th>
+                                        <th>Instagram</th>
+                                        <th>LinkedIn</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${questions.map(q => `
+                                        <tr>
+                                            <td><strong>${q.question}</strong></td>
+                                            <td><span class="badge ${q.website === 'Covered' ? 'badge-success' : q.website === 'Missing' ? 'badge-danger' : 'badge-secondary'}">${q.website}</span></td>
+                                            <td><span class="badge ${q.youtube === 'Covered' ? 'badge-success' : q.youtube === 'Missing' ? 'badge-danger' : 'badge-secondary'}">${q.youtube}</span></td>
+                                            <td><span class="badge badge-secondary">${q.instagram}</span></td>
+                                            <td><span class="badge badge-secondary">${q.linkedin}</span></td>
+                                            <td><span class="badge ${statusMap[q.status] || 'badge-secondary'}">${q.status}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderEvidence() {
+                return `
+                    <h2 class="mb-4">Evidence Explorer</h2>
+                    <div class="evidence-tabs">
+                        <button class="active" onclick="switchEvidenceTab(this, 'search')">Search Results</button>
+                        <button onclick="switchEvidenceTab(this, 'website')">Website Pages</button>
+                        <button onclick="switchEvidenceTab(this, 'youtube')">YouTube Videos</button>
+                        <button onclick="switchEvidenceTab(this, 'reviews')">Reviews</button>
+                        <button onclick="switchEvidenceTab(this, 'instagram')">Instagram</button>
+                        <button onclick="switchEvidenceTab(this, 'linkedin')">LinkedIn</button>
+                    </div>
+                    <div class="card">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Source</th>
+                                        <th>Search Query / Item</th>
+                                        <th>Ranking / Position</th>
+                                        <th>URL</th>
+                                        <th>AI Classification</th>
+                                        <th>Confidence</th>
+                                        <th>Status</th>
+                                        <th>Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${DEMO_DATA.evidence.search.map(e => `
+                                        <tr>
+                                            <td>Google Search</td>
+                                            <td>${e.query}</td>
+                                            <td>#${e.position}</td>
+                                            <td><a href="${e.url}" target="_blank" class="text-sm">${e.url.replace('https://', '').slice(0, 30)}...</a></td>
+                                            <td>${e.classification}</td>
+                                            <td>${(e.confidence * 100).toFixed(0)}%</td>
+                                            <td><span class="badge badge-success">${e.status}</span></td>
+                                            <td class="text-sm text-muted">Verified match</td>
+                                        </tr>
+                                    `).join('')}
+                                    ${DEMO_DATA.evidence.youtube.map(e => `
+                                        <tr>
+                                            <td>YouTube</td>
+                                            <td>${e.title}</td>
+                                            <td>—</td>
+                                            <td><a href="${e.url}" target="_blank" class="text-sm">watch</a></td>
+                                            <td>${e.classification}</td>
+                                            <td>${(e.confidence * 100).toFixed(0)}%</td>
+                                            <td><span class="badge badge-success">${e.status}</span></td>
+                                            <td class="text-sm text-muted">Physician-led content</td>
+                                        </tr>
+                                    `).join('')}
+                                    ${DEMO_DATA.evidence.linkedin.map(e => `
+                                        <tr>
+                                            <td>LinkedIn</td>
+                                            <td>${e.title}</td>
+                                            <td>—</td>
+                                            <td><a href="${e.url}" target="_blank" class="text-sm">profile</a></td>
+                                            <td>${e.classification}</td>
+                                            <td>${(e.confidence * 100).toFixed(0)}%</td>
+                                            <td><span class="badge badge-secondary">${e.status}</span></td>
+                                            <td class="text-sm text-muted">Profile could not be confidently matched. Score not penalized.</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderCompetitors() {
+                const comps = DEMO_DATA.competitors;
+                const sorted = [...comps].sort((a, b) => b.overall - a.overall);
+                const userIndex = sorted.findIndex(c => c.name === 'Dr. Amelia Hart');
+                return `
+                    <h2 class="mb-4">Market Comparison</h2>
+                    <div class="card mb-4">
+                        <div class="flex-between">
+                            <div>
+                                <strong>Your Market Position</strong>
+                                <span class="badge badge-info" style="margin-left: 12px;">#${userIndex + 1} of ${sorted.length}</span>
+                            </div>
+                            <div class="text-sm text-muted">Based on 6 competitor physicians in same specialty/market</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Physician</th>
+                                        <th>Overall Authority</th>
+                                        <th>Search Authority</th>
+                                        <th>Reputation</th>
+                                        <th>Educational Coverage</th>
+                                        <th>Video Presence</th>
+                                        <th>Social Activity</th>
+                                        <th>Overall Rank</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${sorted.map((c, i) => `
+                                        <tr style="${c.name === 'Dr. Amelia Hart' ? 'background: var(--primary-light);' : ''}">
+                                            <td><strong>${c.name}</strong> ${c.name === 'Dr. Amelia Hart' ? '⭐' : ''}</td>
+                                            <td><span class="badge ${c.overall >= 70 ? 'badge-success' : c.overall >= 50 ? 'badge-warning' : 'badge-danger'}">${c.overall}</span></td>
+                                            <td>${c.search}</td>
+                                            <td>${c.reputation}</td>
+                                            <td>${c.educational}</td>
+                                            <td>${c.video}</td>
+                                            <td>${c.social || '—'}</td>
+                                            <td><strong>#${i + 1}</strong></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            function renderSettings() {
+                return `
+                    <h2 class="mb-4">Settings</h2>
+                    <div class="grid-2">
+                        <div class="card">
+                            <h3>API Connections</h3>
+                            <div style="margin-top: 12px;">
+                                <div class="flex-between" style="padding: 8px 0; border-bottom: 1px solid var(--gray-100);">
+                                    <span>OpenAI</span>
+                                    <span class="badge badge-success">Connected</span>
+                                </div>
+                                <div class="flex-between" style="padding: 8px 0; border-bottom: 1px solid var(--gray-100);">
+                                    <span>DataForSEO</span>
+                                    <span class="badge badge-success">Connected</span>
+                                </div>
+                                <div class="flex-between" style="padding: 8px 0; border-bottom: 1px solid var(--gray-100);">
+                                    <span>Firecrawl</span>
+                                    <span class="badge badge-success">Connected</span>
+                                </div>
+                                <div class="flex-between" style="padding: 8px 0; border-bottom: 1px solid var(--gray-100);">
+                                    <span>YouTube</span>
+                                    <span class="badge badge-success">Connected</span>
+                                </div>
+                                <div class="flex-between" style="padding: 8px 0; border-bottom: 1px solid var(--gray-100);">
+                                    <span>Instagram</span>
+                                    <span class="badge badge-secondary">Not Configured</span>
+                                </div>
+                                <div class="flex-between" style="padding: 8px 0;">
+                                    <span>LinkedIn</span>
+                                    <span class="badge badge-warning">Limited</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3>Scoring Configuration</h3>
+                            <div style="margin-top: 12px;">
+                                <div class="flex-between" style="padding: 4px 0;">
+                                    <span>Search Authority</span>
+                                    <span>25%</span>
+                                </div>
+                                <div class="flex-between" style="padding: 4px 0;">
+                                    <span>Reputation Authority</span>
+                                    <span>20%</span>
+                                </div>
+                                <div class="flex-between" style="padding: 4px 0;">
+                                    <span>Educational Authority</span>
+                                    <span>25%</span>
+                                </div>
+                                <div class="flex-between" style="padding: 4px 0;">
+                                    <span>Video & Social Authority</span>
+                                    <span>15%</span>
+                                </div>
+                                <div class="flex-between" style="padding: 4px 0;">
+                                    <span>Website Authority</span>
+                                    <span>15%</span>
+                                </div>
+                                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gray-200);">
+                                    <span class="badge badge-info">Demo Scoring Configuration v1.0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mt-3">
+                        <h3>Demo Mode</h3>
+                        <p class="text-muted">The application is running in Demo Mode with sample data.</p>
+                        <div class="demo-banner mt-2">🔬 DEMO MODE ACTIVE</div>
+                    </div>
+                `;
+            }
+
+            function renderScoreDetail() {
+                const s = DEMO_DATA.scores;
+                return `
+                    <div class="card" style="max-width: 900px; margin: 0 auto;">
+                        <div class="flex-between">
+                            <div>
+                                <h2>${DEMO_DATA.physician.name}</h2>
+                                <p class="text-muted">${DEMO_DATA.physician.specialty} · ${DEMO_DATA.physician.city}</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 48px; font-weight: 700; color: var(--primary-blue);">${s.overall}</div>
+                                <div class="text-muted">/ 100</div>
+                                <span class="badge badge-info">Good</span>
+                            </div>
+                        </div>
+
+                        <div class="grid-3 mt-4">
+                            ${Object.values(s.categories).map(cat => `
+                                <div class="score-card">
+                                    <div class="score-label">${cat.label}</div>
+                                    <div class="score-value" style="color: ${cat.value >= 70 ? 'var(--success-green)' : cat.value >= 50 ? 'var(--warning-orange)' : 'var(--danger-red)'};">${cat.value}</div>
+                                    <div class="score-status">${cat.status}</div>
+                                    <div class="progress-bar mt-2" style="height: 4px;">
+                                        <div class="fill" style="width: ${cat.value}%;"></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div class="mt-4" style="padding: 16px; background: var(--gray-50); border-radius: var(--radius);">
+                            <h4>How was this calculated?</h4>
+                            <div class="text-sm text-muted mt-2">
+                                <p><strong>Search Authority (72/100):</strong> Based on 12 tracked queries, 7 first-page appearances, 3 top-three appearances, local presence detected.</p>
+                                <p><strong>Reputation Authority (81/100):</strong> Based on local presence, 4.2★ rating, 47 reviews, positive sentiment.</p>
+                                <p><strong>Educational Authority (49/100):</strong> Based on website educational content covering 12 of 30 patient questions.</p>
+                                <p><strong>Video & Social Authority (38/100):</strong> YouTube presence identified (2 videos), Instagram: Unknown, LinkedIn: Unknown (not penalized).</p>
+                                <p><strong>Website Authority (77/100):</strong> Technical performance good, content depth above average, PageSpeed score 82.</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 200px; padding: 16px; background: #f3e5f5; border-radius: var(--radius);">
+                                <div style="font-weight: 600;">Patient Education Coverage</div>
+                                <div style="font-size: 28px; font-weight: 700;">${DEMO_DATA.questions.covered}/${DEMO_DATA.questions.total}</div>
+                                <div class="text-sm text-muted">${DEMO_DATA.questions.coveragePercent}% coverage · ${DEMO_DATA.questions.opportunities} opportunities</div>
+                            </div>
+                            <div style="flex: 1; min-width: 200px; padding: 16px; background: #e8f0fe; border-radius: var(--radius);">
+                                <div style="font-weight: 600;">Biggest Opportunity</div>
+                                <div style="font-size: 18px; font-weight: 700;">Patient Education Video</div>
+                                <div class="text-sm text-muted">18 high-intent patient questions have no physician-led video coverage</div>
+                                <button class="btn btn-primary btn-sm mt-2" onclick="navigateTo('questions')">View Opportunities →</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // ============================================================
+            // NAVIGATION
+            // ============================================================
+
+            const pageMap = {
+                'dashboard': { title: 'Dashboard', render: renderDashboard },
+                'new-scan': { title: 'New Scan', render: renderNewScan },
+                'history': { title: 'Scan History', render: renderHistory },
+                'questions': { title: 'Patient Questions', render: renderQuestions },
+                'evidence': { title: 'Evidence Explorer', render: renderEvidence },
+                'competitors': { title: 'Market Comparison', render: renderCompetitors },
+                'settings': { title: 'Settings', render: renderSettings },
+                'score': { title: 'Authority Score', render: renderScoreDetail }
+            };
+
+            function navigateTo(page) {
+                // Update sidebar
+                document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+                const link = document.querySelector(`.sidebar-nav a[data-page="${page}"]`);
+                if (link) link.classList.add('active');
+
+                // Update header
+                document.getElementById('pageTitle').textContent = pageMap[page]?.title || 'MedSignal AI';
+
+                // Render content
+                const container = document.getElementById('pageContent');
+                if (pageMap[page]) {
+                    container.innerHTML = pageMap[page].render();
+                } else {
+                    container.innerHTML = `<div class="card"><h2>Page not found</h2></div>`;
+                }
+
+                // Close mobile sidebar
+                document.getElementById('sidebar').classList.remove('open');
+            }
+
+            // ============================================================
+            // EVENTS
+            // ============================================================
+
+            window.navigateTo = navigateTo;
+
+            window.handleScanSubmit = function(e) {
+                e.preventDefault();
+                const container = document.getElementById('scanProgressContainer');
+                container.style.display = 'block';
+                const stepsContainer = document.getElementById('scanProgressSteps');
+                stepsContainer.innerHTML = renderScanProgress();
+                // Simulate progress
+                setTimeout(() => {
+                    navigateTo('score');
+                }, 2000);
+            };
+
+            window.switchEvidenceTab = function(btn, tab) {
+                document.querySelectorAll('.evidence-tabs button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                // In a real implementation, filter evidence by tab
+            };
+
+            // Mobile toggle
+            document.getElementById('mobileToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('open');
+            });
+
+            // Sidebar navigation
+            document.querySelectorAll('.sidebar-nav a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    navigateTo(this.dataset.page);
+                });
+            });
+
+            // ============================================================
+            // INIT
+            // ============================================================
+
+            // Load initial page
+            navigateTo('dashboard');
+
+            // Global demo data for debugging
+            console.log('MedSignal AI Demo Mode loaded');
+            console.log('Demo Data:', DEMO_DATA);
+
+        })();
+    </script>
+</body>
+</html>
